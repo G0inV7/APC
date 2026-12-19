@@ -2,7 +2,6 @@
 
 int multiplication(Dlist **head1,Dlist **tail1,Dlist **head2,Dlist **tail2,Dlist **headR,Dlist **tailR)
 {
-	/* Definition goes here */
 	int cnt = 0;
 	Dlist *temp1 = *tail1, *temp2 = *tail2, *headR1 = NULL, *tailR1 = NULL, *headR2 = NULL, *tailR2 = NULL;
 
@@ -56,12 +55,7 @@ int multiplication(Dlist **head1,Dlist **tail1,Dlist **head2,Dlist **tail2,Dlist
 
 	*headR = headR2;
 	*tailR = tailR2;
-
 	removeLeading0s(headR);
-
-	printf("Mul Result: ");
-	print(*headR);
-	printf("\n");
 
 	return SUCCESS;
 }

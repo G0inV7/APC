@@ -1,6 +1,5 @@
 #include "apc.h"
 
-extern int sign;
 int subtraction(Dlist **head1,Dlist **tail1,Dlist **head2,Dlist **tail2,Dlist **headR,Dlist **tailR)
 {
 	/* Definition goes here */
@@ -41,14 +40,5 @@ int subtraction(Dlist **head1,Dlist **tail1,Dlist **head2,Dlist **tail2,Dlist **
 	}
 
 	removeLeading0s(headR);
-
-	if(sign)
-	{
-		(*headR)->data *= -1;
-	}
-	printf("Sub Result: ");
-	print(*headR);
-	printf("\n");
-
 	return SUCCESS;
 }

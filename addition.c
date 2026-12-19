@@ -29,10 +29,5 @@ int addition(Dlist **head1, Dlist **tail1, Dlist **head2, Dlist **tail2, Dlist *
 	}
 
 	removeLeading0s(headR);
-
-	printf("Add Result: ");
-	print(*headR);
-	printf("\n");
-
 	return SUCCESS;
 }

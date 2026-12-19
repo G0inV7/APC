@@ -12,46 +12,36 @@ void deleteList(Dlist **head)
 
 void insertLast(Dlist **head, Dlist **tail, int data)
 {
-	if(!*head)
-	{
-		Dlist *new = malloc(sizeof(Dlist));
-		new->data = data;
-		new->next = NULL;
-		new->prev = NULL;
+	Dlist *new = malloc(sizeof(Dlist));
+	if (!new)
+		return;
+	new->data = data;
+	new->next = NULL;
+	new->prev = *tail;
+
+	if (!*head)
 		*head = new;
-		*tail = new;
-	}
 	else
-	{
-		Dlist *new = malloc(sizeof(Dlist));
-		new->data = data;
-		new->next = NULL;
-		new->prev = *tail;
-        (*tail)->next = new;
-		*tail = new;
-	}
+		(*tail)->next = new;
+
+	*tail = new;
 }
 
 void insertFirst(Dlist **head, Dlist **tail, int data)
 {
-	if(!*head)
-	{
-		Dlist *new = malloc(sizeof(Dlist));
-		new->data = data;
-		new->next = NULL;
-		new->prev = NULL;
-		*head = new;
+	Dlist *new = malloc(sizeof(Dlist));
+	if (!new)
+		return;
+	new->data = data;
+	new->next = *head;
+	new->prev = NULL;
+
+	if (!*head)
 		*tail = new;
-	}
 	else
-	{
-		Dlist *new = malloc(sizeof(Dlist));
-		new->data = data;
-		new->next = *head;
-		new->prev = NULL;
-        (*head)->prev = new;
-		*head = new;
-	}
+		(*head)->prev = new;
+
+	*head = new;
 }
 
 int removeLeading0s(Dlist **head)
@@ -107,33 +97,31 @@ int list_compare(Dlist *head1,Dlist *tail1,Dlist *head2,Dlist *tail2)
 	return 1;
 }
 
-int getOperand(Dlist **head, Dlist **tail, char op[])
+int getOperand(Dlist **head, Dlist **tail, char op[], int *sign)
 {
 	int i=0;
-	while(op[i])
+	*sign = 0;
+	if(op[i]=='-')
 	{
-		if(i==0)
+		*sign = 1;
+		i++;
+	}
+	else if(op[i]=='+')
+		i++;
+
+	if (op[i] == '\0')
+		return FAILURE;
+
+	
+	while (op[i])
+	{
+		if (!isdigit((unsigned char)op[i]))
 		{
-			if(!isdigit(op[i]))
-				return FAILURE;
-			Dlist *new = malloc(sizeof(Dlist));
-			new->data = op[i]-'0';
-			new->prev = NULL;
-			new->next = NULL;
-			*head = new;
-			*tail = new;
+			deleteList(head);
+			*tail = NULL;
+			return FAILURE;
 		}
-		else
-		{
-			if(!isdigit(op[i]))
-				return FAILURE;
-			Dlist *new = malloc(sizeof(Dlist));
-			new->data = op[i]-'0';
-			new->prev = *tail;
-			new->next = NULL;
-			(*tail)->next = new;
-			*tail = new;
-		}
+		insertLast(head, tail, op[i] - '0');
 		i++;
 	}
 
@@ -156,19 +144,37 @@ void print(Dlist *head)
 int digit_to_list(Dlist **head1,Dlist **tail1,Dlist **head2,Dlist **tail2,char *argv[])
 {
 
-	if(getOperand(head1, tail1, argv[1])==FAILURE)
+	if(getOperand(head1, tail1, argv[1], &sign1)==FAILURE)
 		return FAILURE;
-	if(getOperand(head2, tail2, argv[3])==FAILURE)
+	if(getOperand(head2, tail2, argv[3], &sign2)==FAILURE)
 		return FAILURE;
 
 	removeLeading0s(head1);
 	removeLeading0s(head2);
 	
+	if (isZero(*head1))
+		sign1 = 0;
+	if (isZero(*head2))
+		sign2 = 0;
+
 	printf("Op1: ");
-	print(*head1);
-	printf("\nOp2: ");
-	print(*head2);
+	printResult(*head1, sign1);
+	printf("Op2: ");
+	printResult(*head2, sign2);
 	printf("\n");
 
     return SUCCESS;
+}
+
+int isZero(Dlist *head)
+{
+	return (head != NULL && head->next == NULL && head->data == 0);
+}
+
+void printResult(Dlist *head, int res_sign)
+{
+	if (res_sign && !isZero(head))
+		printf("-");
+	print(head);
+	printf("\n");
 }
